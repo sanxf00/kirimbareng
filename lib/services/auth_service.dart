@@ -1,21 +1,54 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 
 class AuthService {
-  final String baseUrl = "http://10.0.2.2:8000/api";
+  final Dio _dio = Dio(
+    BaseOptions(
+      baseUrl: 'https://www.xsoftco.com/api-auth-kirimbareng',
+      connectTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(seconds: 30),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      },
+      validateStatus: (status) => status != null && status < 500,
+    ),
+  );
 
-  Future<Map<String, dynamic>> login(String email, String password) async {
-    final url = Uri.parse("$baseUrl/login");
-
-    final response = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
-      body: json.encode({
-        "email": email,
-        "password": password,
-      }),
+  Future<Map<String, dynamic>> register({
+    required String name,
+    String? phone,
+    String? email,
+    required String password,
+    required String passwordConfirmation,
+    required bool agreeTerms,
+  }) async {
+    final response = await _dio.post(
+      '/register.php',
+      data: {
+        'name': name,
+        'phone': phone,
+        'email': email,
+        'password': password,
+        'password_confirmation': passwordConfirmation,
+        'agree_terms': agreeTerms ? 1 : 0,
+      },
     );
 
-    return json.decode(response.body);
+    return Map<String, dynamic>.from(response.data);
+  }
+
+  Future<Map<String, dynamic>> login({
+    required String login,
+    required String password,
+  }) async {
+    final response = await _dio.post(
+      '/login.php',
+      data: {
+        'login': login,
+        'password': password,
+      },
+    );
+
+    return Map<String, dynamic>.from(response.data);
   }
 }

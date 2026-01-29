@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../app_navigator.dart';
 
 class CustomBottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -8,41 +9,31 @@ class CustomBottomNavBar extends StatelessWidget {
     required this.currentIndex,
   });
 
-  // Fungsi navigasi yang langsung handle perpindahan halaman
+  void _go(String routeName) {
+    final nav = rootNavigatorKey.currentState;
+    if (nav == null) return;
+
+    nav.pushReplacementNamed(routeName);
+  }
+
   void _onItemTapped(BuildContext context, int index) {
-    // Jika sudah di halaman yang sama, tidak perlu navigasi
     if (index == currentIndex) return;
 
-    // Navigasi berdasarkan index
     switch (index) {
       case 0:
-      // Beranda
-        Navigator.pushReplacementNamed(context, '/');
+        _go('/dashboard');
         break;
       case 1:
-      // Pesan (Order)
-        Navigator.pushReplacementNamed(context, '/order');
+        _go('/order');
         break;
       case 2:
-      // Lacak
-      // Navigator.pushReplacementNamed(context, '/lacak');
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Halaman Lacak belum tersedia')),
-        );
+        _go('/lacak');
         break;
       case 3:
-      // Riwayat
-      // Navigator.pushReplacementNamed(context, '/riwayat');
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Halaman Riwayat belum tersedia')),
-        );
+        _go('/riwayat');
         break;
       case 4:
-      // Profile
-      // Navigator.pushReplacementNamed(context, '/profile');
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Halaman Profile belum tersedia')),
-        );
+        _go('/profile');
         break;
     }
   }
@@ -66,36 +57,11 @@ class CustomBottomNavBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(
-                context: context,
-                index: 0,
-                icon: Icons.grid_view,
-                label: "Beranda",
-              ),
-              _buildNavItem(
-                context: context,
-                index: 1,
-                icon: Icons.receipt_long,
-                label: "Pesan",
-              ),
-              _buildNavItem(
-                context: context,
-                index: 2,
-                icon: Icons.my_location,
-                label: "Lacak",
-              ),
-              _buildNavItem(
-                context: context,
-                index: 3,
-                icon: Icons.access_time,
-                label: "Riwayat",
-              ),
-              _buildNavItem(
-                context: context,
-                index: 4,
-                icon: Icons.person_outline,
-                label: "Profile",
-              ),
+              _buildNavItem(context, 0, Icons.grid_view, "Beranda"),
+              _buildNavItem(context, 1, Icons.receipt_long, "Pesan"),
+              _buildNavItem(context, 2, Icons.my_location, "Lacak"),
+              _buildNavItem(context, 3, Icons.access_time, "Riwayat"),
+              _buildNavItem(context, 4, Icons.person_outline, "Profile"),
             ],
           ),
         ),
@@ -103,18 +69,19 @@ class CustomBottomNavBar extends StatelessWidget {
     );
   }
 
-  Widget _buildNavItem({
-    required BuildContext context,
-    required int index,
-    required IconData icon,
-    required String label,
-  }) {
+  Widget _buildNavItem(
+      BuildContext context,
+      int index,
+      IconData icon,
+      String label,
+      ) {
     final isSelected = currentIndex == index;
 
     return Expanded(
       child: InkWell(
         onTap: () => _onItemTapped(context, index),
-        child: Container(
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -134,9 +101,8 @@ class CustomBottomNavBar extends StatelessWidget {
                   color: isSelected
                       ? const Color(0xFF003B73)
                       : Colors.black38,
-                  fontWeight: isSelected
-                      ? FontWeight.w600
-                      : FontWeight.normal,
+                  fontWeight:
+                  isSelected ? FontWeight.w600 : FontWeight.normal,
                 ),
               ),
             ],

@@ -3,8 +3,29 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'piliharmada.dart';
 
+/// =======================================================
+/// KETERANGAN BARANG PAGE (FULL) + MAPPING LOKASI PER BARANG
+/// + FINAL PAYLOAD (order_type, pickups, drops, items)
+/// =======================================================
+
+enum OrderType {
+  OnePickupOneDrop,      // 1P1D
+  MultiPickupOneDrop,    // MP1D
+  OnePickupMultiDrop,    // 1PMD
+  MultiPickupMultiDrop,  // MPMD
+}
+
 class KeteranganBarangPage extends StatefulWidget {
-  const KeteranganBarangPage({super.key});
+  final List<String> pickupLocations;
+  final List<String> dropLocations;
+  final OrderType orderType;
+
+  const KeteranganBarangPage({
+    super.key,
+    required this.pickupLocations,
+    required this.dropLocations,
+    required this.orderType,
+  });
 
   @override
   State<KeteranganBarangPage> createState() => _KeteranganBarangPageState();
@@ -19,6 +40,37 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
     _barangList.add(BarangModel());
   }
 
+  @override
+  void dispose() {
+    for (final b in _barangList) {
+      b.dispose();
+    }
+    super.dispose();
+  }
+
+  // ======== LOGIC: kebutuhan mapping lokasi per item ========
+  bool get _needPickupPerItem =>
+      widget.orderType == OrderType.MultiPickupOneDrop ||
+          widget.orderType == OrderType.MultiPickupMultiDrop;
+
+  bool get _needDropPerItem =>
+      widget.orderType == OrderType.OnePickupMultiDrop ||
+          widget.orderType == OrderType.MultiPickupMultiDrop;
+
+  String? get _singlePickup =>
+      widget.pickupLocations.length == 1 ? widget.pickupLocations.first : null;
+
+  String? get _singleDrop =>
+      widget.dropLocations.length == 1 ? widget.dropLocations.first : null;
+
+  bool get _shouldForceSinglePickup =>
+      widget.orderType == OrderType.OnePickupOneDrop ||
+          widget.orderType == OrderType.OnePickupMultiDrop;
+
+  bool get _shouldForceSingleDrop =>
+      widget.orderType == OrderType.OnePickupOneDrop ||
+          widget.orderType == OrderType.MultiPickupOneDrop;
+
   // Method untuk menghitung total biaya packing
   int _calculateTotalPackingCost() {
     int total = 0;
@@ -32,6 +84,28 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
     return total;
   }
 
+  void _addBarang() {
+    setState(() {
+      final newItem = BarangModel();
+
+      // UX: auto-isi mapping sama barang terakhir (biar enak)
+      if (_barangList.isNotEmpty) {
+        newItem.pickupLocation = _barangList.last.pickupLocation;
+        newItem.dropLocation = _barangList.last.dropLocation;
+      }
+
+      // kalau flow mengharuskan single pickup/drop, set default otomatis
+      if (_shouldForceSinglePickup && widget.pickupLocations.isNotEmpty) {
+        newItem.pickupLocation = widget.pickupLocations.first;
+      }
+      if (_shouldForceSingleDrop && widget.dropLocations.isNotEmpty) {
+        newItem.dropLocation = widget.dropLocations.first;
+      }
+
+      _barangList.add(newItem);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -41,7 +115,7 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
         child: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF0052A3), Color(0xFF003B73)],
+              colors: [Color(0xFF263A79), Color(0xFF1A2A5E)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -74,13 +148,15 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
               _buildBarangCard(i, _barangList[i]),
               const SizedBox(height: 16),
             ],
+
+            // Tambah Barang
             GestureDetector(
-              onTap: () => setState(() => _barangList.add(BarangModel())),
+              onTap: _addBarang,
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: const Color(0xFF1976D2),
+                    color: const Color(0xFF263A79),
                     width: 1.5,
                     style: BorderStyle.solid,
                   ),
@@ -90,12 +166,12 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.add_circle_outline, color: Color(0xFF1976D2), size: 20),
+                    Icon(Icons.add_circle_outline, color: Color(0xFF263A79), size: 20),
                     SizedBox(width: 8),
                     Text(
                       "Tambah Barang",
                       style: TextStyle(
-                        color: Color(0xFF1976D2),
+                        color: Color(0xFF263A79),
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -104,16 +180,17 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                 ),
               ),
             ),
+
             const SizedBox(height: 24),
+
+            // Next
             SizedBox(
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF424242),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(4),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                   elevation: 0,
                 ),
                 onPressed: _handleNext,
@@ -135,6 +212,25 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
   }
 
   Widget _buildBarangCard(int index, BarangModel model) {
+    // Tentukan value pickup/drop yang "dipakai"
+    final String? effectivePickup = model.pickupLocation ??
+        ((_shouldForceSinglePickup && widget.pickupLocations.isNotEmpty)
+            ? widget.pickupLocations.first
+            : _singlePickup);
+
+    final String? effectiveDrop = model.dropLocation ??
+        ((_shouldForceSingleDrop && widget.dropLocations.isNotEmpty)
+            ? widget.dropLocations.first
+            : _singleDrop);
+
+    // Enable/disable dropdown berdasarkan tipe + jumlah lokasi
+    final bool pickupEnabled = _needPickupPerItem && widget.pickupLocations.length > 1;
+    final bool dropEnabled = _needDropPerItem && widget.dropLocations.length > 1;
+
+    // Sinkronkan ke model biar konsisten
+    model.pickupLocation = effectivePickup;
+    model.dropLocation = effectiveDrop;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -158,11 +254,7 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                       color: const Color(0xFFE3F2FD),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: const Icon(
-                      Icons.inventory_2,
-                      size: 16,
-                      color: Color(0xFF1976D2),
-                    ),
+                    child: const Icon(Icons.inventory_2, size: 16, color: Color(0xFF263A79)),
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -177,7 +269,12 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
               ),
               if (_barangList.length > 1)
                 GestureDetector(
-                  onTap: () => setState(() => _barangList.removeAt(index)),
+                  onTap: () {
+                    setState(() {
+                      _barangList[index].dispose();
+                      _barangList.removeAt(index);
+                    });
+                  },
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
@@ -194,6 +291,40 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                     ),
                   ),
                 ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // ===== RUTE BARANG (MAPPING) =====
+          const Text(
+            "Rute Barang",
+            style: TextStyle(fontSize: 12, color: Color(0xFF757575), fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+
+          Row(
+            children: [
+              Expanded(
+                child: _buildDropdownField(
+                  label: "Asal (Pickup)",
+                  value: effectivePickup,
+                  enabled: pickupEnabled,
+                  items: widget.pickupLocations,
+                  hint: widget.pickupLocations.isEmpty ? "Belum ada lokasi asal" : "Pilih lokasi asal",
+                  onChanged: (v) => setState(() => model.pickupLocation = v),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildDropdownField(
+                  label: "Tujuan (Drop)",
+                  value: effectiveDrop,
+                  enabled: dropEnabled,
+                  items: widget.dropLocations,
+                  hint: widget.dropLocations.isEmpty ? "Belum ada lokasi tujuan" : "Pilih lokasi tujuan",
+                  onChanged: (v) => setState(() => model.dropLocation = v),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -274,11 +405,7 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
           // Kondisi Barang
           const Text(
             "Kondisi Barang",
-            style: TextStyle(
-              fontSize: 12,
-              color: Color(0xFF757575),
-              fontWeight: FontWeight.w500,
-            ),
+            style: TextStyle(fontSize: 12, color: Color(0xFF757575), fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 8),
           Row(
@@ -307,11 +434,7 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
           // Penempatan di Bak
           const Text(
             "Penempatan di Bak",
-            style: TextStyle(
-              fontSize: 12,
-              color: Color(0xFF757575),
-              fontWeight: FontWeight.w500,
-            ),
+            style: TextStyle(fontSize: 12, color: Color(0xFF757575), fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 8),
           Container(
@@ -345,11 +468,7 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
           // Foto Barang
           const Text(
             "Foto Barang",
-            style: TextStyle(
-              fontSize: 12,
-              color: Color(0xFF757575),
-              fontWeight: FontWeight.w500,
-            ),
+            style: TextStyle(fontSize: 12, color: Color(0xFF757575), fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 8),
           GestureDetector(
@@ -367,22 +486,14 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                 children: [
                   Icon(Icons.add_photo_alternate_outlined, size: 40, color: Color(0xFF9E9E9E)),
                   SizedBox(height: 8),
-                  Text(
-                    "Tap untuk upload foto",
-                    style: TextStyle(fontSize: 12, color: Color(0xFF9E9E9E)),
-                  ),
+                  Text("Tap untuk upload foto", style: TextStyle(fontSize: 12, color: Color(0xFF9E9E9E))),
                 ],
               )
                   : ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Stack(
                   children: [
-                    Image.file(
-                      model.fotoBarang!,
-                      width: double.infinity,
-                      height: 120,
-                      fit: BoxFit.cover,
-                    ),
+                    Image.file(model.fotoBarang!, width: double.infinity, height: 120, fit: BoxFit.cover),
                     Positioned(
                       top: 4,
                       right: 4,
@@ -390,10 +501,7 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                         onTap: () => setState(() => model.fotoBarang = null),
                         child: Container(
                           padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                            color: Colors.black54,
-                            shape: BoxShape.circle,
-                          ),
+                          decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
                           child: const Icon(Icons.close, color: Colors.white, size: 16),
                         ),
                       ),
@@ -408,11 +516,7 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
           // Catatan Tambahan
           const Text(
             "Catatan Tambahan",
-            style: TextStyle(
-              fontSize: 12,
-              color: Color(0xFF757575),
-              fontWeight: FontWeight.w500,
-            ),
+            style: TextStyle(fontSize: 12, color: Color(0xFF757575), fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 6),
           TextField(
@@ -422,18 +526,9 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
             decoration: InputDecoration(
               hintText: "Tambahkan catatan khusus untuk barang ini...",
               hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9E9E9E)),
-              border: OutlineInputBorder(
-                borderSide: const BorderSide(color: Color(0xFFBDBDBD)),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderSide: const BorderSide(color: Color(0xFFBDBDBD)),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: const BorderSide(color: Color(0xFF1976D2)),
-                borderRadius: BorderRadius.circular(4),
-              ),
+              border: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFBDBDBD)), borderRadius: BorderRadius.circular(4)),
+              enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFBDBDBD)), borderRadius: BorderRadius.circular(4)),
+              focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF263A79)), borderRadius: BorderRadius.circular(4)),
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             ),
           ),
@@ -446,7 +541,7 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: model.showOpsiTambahan ? const Color(0xFF1976D2) : const Color(0xFFBDBDBD),
+                  color: model.showOpsiTambahan ? const Color(0xFF263A79) : const Color(0xFFBDBDBD),
                   width: 1,
                 ),
                 borderRadius: BorderRadius.circular(4),
@@ -460,14 +555,14 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                       Icon(
                         Icons.add_box_outlined,
                         size: 18,
-                        color: model.showOpsiTambahan ? const Color(0xFF1976D2) : const Color(0xFF757575),
+                        color: model.showOpsiTambahan ? const Color(0xFF263A79) : const Color(0xFF757575),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         "Opsi Tambahan",
                         style: TextStyle(
                           fontSize: 13,
-                          color: model.showOpsiTambahan ? const Color(0xFF1976D2) : const Color(0xFF424242),
+                          color: model.showOpsiTambahan ? const Color(0xFF263A79) : const Color(0xFF424242),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -476,7 +571,7 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                   Icon(
                     model.showOpsiTambahan ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                     size: 20,
-                    color: model.showOpsiTambahan ? const Color(0xFF1976D2) : const Color(0xFF757575),
+                    color: model.showOpsiTambahan ? const Color(0xFF263A79) : const Color(0xFF757575),
                   ),
                 ],
               ),
@@ -498,23 +593,15 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.inventory_outlined, size: 16, color: Color(0xFF1976D2)),
+                      Icon(Icons.inventory_outlined, size: 16, color: Color(0xFF263A79)),
                       SizedBox(width: 6),
-                      Text(
-                        "Pilih Jenis Packing",
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF1976D2),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      Text("Pilih Jenis Packing", style: TextStyle(fontSize: 12, color: Color(0xFF263A79), fontWeight: FontWeight.w600)),
                     ],
                   ),
                   const SizedBox(height: 10),
                   _buildPackingOption(
                     label: "Kardus + Lakban",
                     description: "Barang ringan",
-                    price: "Rp 15.000",
                     value: model.packingKardus,
                     onChanged: (v) => setState(() => model.packingKardus = v ?? false),
                   ),
@@ -522,7 +609,6 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                   _buildPackingOption(
                     label: "Bubble Wrap",
                     description: "Barang pecah belah",
-                    price: "Rp 25.000",
                     value: model.packingBubbleWrap,
                     onChanged: (v) => setState(() => model.packingBubbleWrap = v ?? false),
                   ),
@@ -530,7 +616,6 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                   _buildPackingOption(
                     label: "Kayu Pallet",
                     description: "Barang berat/besar",
-                    price: "Rp 100.000",
                     value: model.packingKayuPallet,
                     onChanged: (v) => setState(() => model.packingKayuPallet = v ?? false),
                   ),
@@ -538,7 +623,6 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                   _buildPackingOption(
                     label: "Plastik Wrapping",
                     description: "Waterproof",
-                    price: "Rp 20.000",
                     value: model.packingPlastikWrapping,
                     onChanged: (v) => setState(() => model.packingPlastikWrapping = v ?? false),
                   ),
@@ -546,7 +630,6 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                   _buildPackingOption(
                     label: "Sterofoam",
                     description: "Barang elektronik",
-                    price: "Rp 35.000",
                     value: model.packingSterofoam,
                     onChanged: (v) => setState(() => model.packingSterofoam = v ?? false),
                   ),
@@ -579,6 +662,44 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
     );
   }
 
+  // ===================== HELPERS UI =====================
+
+  Widget _buildDropdownField({
+    required String label,
+    required String? value,
+    required bool enabled,
+    required List<String> items,
+    required String hint,
+    required Function(String?) onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF757575), fontWeight: FontWeight.w500)),
+        const SizedBox(height: 6),
+        Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            border: Border.all(color: enabled ? const Color(0xFFBDBDBD) : const Color(0xFFE0E0E0)),
+            borderRadius: BorderRadius.circular(4),
+            color: enabled ? Colors.white : const Color(0xFFF5F5F5),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              isExpanded: true,
+              value: (items.contains(value)) ? value : null,
+              hint: Text(hint, style: const TextStyle(fontSize: 13, color: Color(0xFF9E9E9E))),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF212121)),
+              items: items.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+              onChanged: enabled ? onChanged : null,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildInputField({
     required String label,
     required TextEditingController controller,
@@ -590,14 +711,7 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: Color(0xFF757575),
-            fontWeight: FontWeight.w500,
-          ),
-        ),
+        Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF757575), fontWeight: FontWeight.w500)),
         const SizedBox(height: 6),
         SizedBox(
           height: 40,
@@ -611,18 +725,9 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
               hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9E9E9E)),
               suffixText: suffixText,
               suffixStyle: const TextStyle(fontSize: 11, color: Color(0xFF9E9E9E)),
-              border: OutlineInputBorder(
-                borderSide: const BorderSide(color: Color(0xFFBDBDBD)),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderSide: const BorderSide(color: Color(0xFFBDBDBD)),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: const BorderSide(color: Color(0xFF1976D2)),
-                borderRadius: BorderRadius.circular(4),
-              ),
+              border: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFBDBDBD)), borderRadius: BorderRadius.circular(4)),
+              enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFBDBDBD)), borderRadius: BorderRadius.circular(4)),
+              focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF263A79)), borderRadius: BorderRadius.circular(4)),
               contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               isDense: true,
             ),
@@ -652,12 +757,7 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
           ),
         ),
         const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(fontSize: 13, color: Color(0xFF424242)),
-          ),
-        ),
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 13, color: Color(0xFF424242)))),
       ],
     );
   }
@@ -665,7 +765,6 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
   Widget _buildPackingOption({
     required String label,
     required String description,
-    required String price,
     required bool value,
     required Function(bool?) onChanged,
   }) {
@@ -706,30 +805,8 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  description,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF757575),
-                  ),
-                ),
+                Text(description, style: const TextStyle(fontSize: 11, color: Color(0xFF757575))),
               ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: value ? const Color(0xFF4CAF50) : const Color(0xFFF5F5F5),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text(
-              price,
-              style: TextStyle(
-                fontSize: 11,
-                color: value ? Colors.white : const Color(0xFF424242),
-                fontWeight: FontWeight.w600,
-              ),
             ),
           ),
         ],
@@ -748,8 +825,47 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
     }
   }
 
+  // ===================== IMPORTANT: NEXT + FINAL PAYLOAD =====================
+
   void _handleNext() {
-    // Validasi
+    // ===== VALIDASI LOKASI LIST =====
+    if (widget.pickupLocations.isEmpty) {
+      _showError("Lokasi asal belum diisi. Kembali ke halaman lokasi.");
+      return;
+    }
+    if (widget.dropLocations.isEmpty) {
+      _showError("Lokasi tujuan belum diisi. Kembali ke halaman lokasi.");
+      return;
+    }
+
+    // ===== VALIDASI MAPPING PER BARANG =====
+    for (int i = 0; i < _barangList.length; i++) {
+      final b = _barangList[i];
+
+      final pickup = b.pickupLocation ??
+          ((_shouldForceSinglePickup && widget.pickupLocations.isNotEmpty)
+              ? widget.pickupLocations.first
+              : _singlePickup);
+
+      final drop = b.dropLocation ??
+          ((_shouldForceSingleDrop && widget.dropLocations.isNotEmpty)
+              ? widget.dropLocations.first
+              : _singleDrop);
+
+      if (_needPickupPerItem && pickup == null) {
+        _showError("Pilih lokasi asal untuk Barang ${i + 1}");
+        return;
+      }
+      if (_needDropPerItem && drop == null) {
+        _showError("Pilih lokasi tujuan untuk Barang ${i + 1}");
+        return;
+      }
+
+      b.pickupLocation = pickup;
+      b.dropLocation = drop;
+    }
+
+    // ===== VALIDASI FORM BARANG =====
     for (int i = 0; i < _barangList.length; i++) {
       final barang = _barangList[i];
 
@@ -771,16 +887,34 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
       }
     }
 
-    // Hitung total biaya packing
+    // ===== HITUNG PACKING =====
     final int totalBiayaPacking = _calculateTotalPackingCost();
 
-    // Navigate to Pilih Armada Page dengan data biaya packing
+    // ===== FINAL PAYLOAD (INI YANG KAMU TANYA) =====
+    final List<Map<String, dynamic>> itemsJson =
+    _barangList.map((b) => b.toJson()).toList();
+
+    final payload = <String, dynamic>{
+      "order_type": widget.orderType.name, // ex: "MultiPickupMultiDrop"
+      "pickups": widget.pickupLocations,
+      "drops": widget.dropLocations,
+      "items": itemsJson,
+
+      // optional, tapi berguna buat struk/payment nanti:
+      "packing_fee": totalBiayaPacking,
+      "items_count": _barangList.length,
+    };
+
+    // ===== NAVIGATE =====
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => PilihArmadaPage(
           biayaPacking: totalBiayaPacking,
           jumlahBarang: _barangList.length,
+
+          // OPTIONAL: kirim payload biar dipakai lanjut (payment/review)
+          orderPayload: payload,
         ),
       ),
     );
@@ -793,7 +927,7 @@ class _KeteranganBarangPageState extends State<KeteranganBarangPage> {
   }
 }
 
-// ==================== MODEL ====================
+/// ==================== MODEL ====================
 
 class BarangModel {
   final TextEditingController jumlahController = TextEditingController();
@@ -803,6 +937,10 @@ class BarangModel {
   final TextEditingController beratController = TextEditingController();
   final TextEditingController volumeController = TextEditingController();
   final TextEditingController catatanController = TextEditingController();
+
+  // Mapping lokasi per barang
+  String? pickupLocation;
+  String? dropLocation;
 
   String? kondisiBarang;
   String? penempatanBak;
@@ -817,7 +955,6 @@ class BarangModel {
   bool packingSterofoam = false;
 
   BarangModel() {
-    // Auto-calculate volume when dimensions change
     panjangController.addListener(_calculateVolume);
     lebarController.addListener(_calculateVolume);
     tinggiController.addListener(_calculateVolume);
@@ -829,11 +966,40 @@ class BarangModel {
     final t = double.tryParse(tinggiController.text);
 
     if (p != null && l != null && t != null) {
-      final volume = (p * l * t) / 1000000; // Convert cm³ to m³
+      final volume = (p * l * t) / 1000000; // cm3 -> m3
       volumeController.text = volume.toStringAsFixed(2);
     } else {
       volumeController.text = '';
     }
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "qty": int.tryParse(jumlahController.text) ?? 0,
+      "length_cm": double.tryParse(panjangController.text) ?? 0,
+      "width_cm": double.tryParse(lebarController.text) ?? 0,
+      "height_cm": double.tryParse(tinggiController.text) ?? 0,
+      "weight_kg": double.tryParse(beratController.text) ?? 0,
+      "volume_m3": double.tryParse(volumeController.text) ?? 0,
+
+      "pickup": pickupLocation,
+      "drop": dropLocation,
+
+      "condition": kondisiBarang,
+      "placement": penempatanBak,
+      "note": catatanController.text,
+
+      "packing": {
+        "kardus": packingKardus,
+        "bubble_wrap": packingBubbleWrap,
+        "kayu_pallet": packingKayuPallet,
+        "plastik_wrapping": packingPlastikWrapping,
+        "sterofoam": packingSterofoam,
+      },
+
+
+      "has_photo": fotoBarang != null,
+    };
   }
 
   void dispose() {

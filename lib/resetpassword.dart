@@ -21,62 +21,91 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
         foregroundColor: Colors.black,
       ),
 
-      body: SingleChildScrollView(   // 🔥 FIX BERANTAKAN
+      body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
 
-              const SizedBox(height: 10),
+              const SizedBox(height: 40),
 
-              Center(
-                child: Image.asset(
-                  "assets/reset.png",
-                  width: 180,
+              // Icon Lock dengan circle background
+              Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF263A79).withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.lock_reset,
+                  size: 50,
+                  color: Color(0xFF263A79),
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
 
               const Text(
-                "Masukkan kata sandi baru Anda di bawah ini dan amankan akun Anda. "
-                    "Anda sedang menuju login yang lebih kuat dan aman!",
+                "Reset Password",
                 style: TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF5F5F5F),
-                  height: 1.4,
+                  fontSize: 24,
+                  color: Color(0xFF263A79),
+                  fontWeight: FontWeight.bold,
                 ),
-                textAlign: TextAlign.center,
+              ),
+
+              const SizedBox(height: 12),
+
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  "Masukkan kata sandi baru Anda di bawah ini dan amankan akun Anda.",
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF5F5F5F),
+                    height: 1.5,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
 
               const SizedBox(height: 30),
 
               // ================= PASSWORD BARU =================
-              const Text(
-                "Password Baru",
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Color(0xFF5F5F5F),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  "Password Baru",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF5F5F5F),
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
 
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  border: Border.all(color: Color(0xFFE1E1E1)),
-                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: const Color(0xFFE1E1E1)),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: TextField(
                   obscureText: obscure1,
                   decoration: InputDecoration(
                     border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
                     prefixIcon: const Icon(Icons.lock_outline),
                     hintText: "********",
                     hintStyle: const TextStyle(
                       color: Color(0xFF9E9E9E),
-                      fontSize: 16,
+                      fontSize: 14,
                     ),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -90,33 +119,41 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
               // ================= KONFIRM PASSWORD BARU =================
-              const Text(
-                "Konfirmasi Password Baru",
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Color(0xFF5F5F5F),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  "Konfirmasi Password Baru",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF5F5F5F),
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
 
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  border: Border.all(color: Color(0xFFE1E1E1)),
-                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: const Color(0xFFE1E1E1)),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: TextField(
                   obscureText: obscure2,
                   decoration: InputDecoration(
                     border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
                     prefixIcon: const Icon(Icons.lock_outline),
                     hintText: "********",
                     hintStyle: const TextStyle(
                       color: Color(0xFF9E9E9E),
-                      fontSize: 16,
+                      fontSize: 14,
                     ),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -139,7 +176,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF49454F),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                   onPressed: () {
@@ -156,7 +193,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                 ),
               ),
 
-              const SizedBox(height: 40),
+              const SizedBox(height: 30),
             ],
           ),
         ),

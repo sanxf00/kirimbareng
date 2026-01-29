@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/custom_bottom_navbar.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -21,7 +22,7 @@ class DashboardPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF1E90FF).withOpacity(0.1),
+                color: const Color(0xFF263A79).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: InkWell(
@@ -40,7 +41,7 @@ class DashboardPage extends StatelessWidget {
                       "Pusat Bantuan",
                       style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF1E90FF),
+                        color: Color(0xFF263A79),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -107,15 +108,11 @@ class DashboardPage extends StatelessWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF0052A3), Color(0xFF003B73)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        color: const Color(0xFF263A79),
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF003B73).withOpacity(0.4),
+                            color: const Color(0xFF263A79).withOpacity(0.4),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
                           )
@@ -165,7 +162,7 @@ class DashboardPage extends StatelessWidget {
                       children: [
                         Expanded(
                           child: _statusBox(
-                            color: const Color(0xFFFFC107),
+                            color: const Color(0xFFD3A037),
                             icon: Icons.inventory_2_rounded,
                             number: "12",
                             label: "Belum Terkirim",
@@ -197,10 +194,10 @@ class DashboardPage extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0052A3).withOpacity(0.05),
+                    color: const Color(0xFF263A79).withOpacity(0.05),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: const Color(0xFF0052A3).withOpacity(0.1),
+                      color: const Color(0xFF263A79).withOpacity(0.1),
                       width: 1.5,
                     ),
                   ),
@@ -211,7 +208,7 @@ class DashboardPage extends StatelessWidget {
                         children: const [
                           Icon(
                             Icons.stars_rounded,
-                            color: Color(0xFF0052A3),
+                            color: Color(0xFF263A79),
                             size: 22,
                           ),
                           SizedBox(width: 8),
@@ -337,7 +334,7 @@ class DashboardPage extends StatelessWidget {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0052A3).withOpacity(0.4),
+              color: const Color(0xFF263A79).withOpacity(0.4),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -347,7 +344,7 @@ class DashboardPage extends StatelessWidget {
           onPressed: () {
             Navigator.pushNamed(context, '/order');
           },
-          backgroundColor: const Color(0xFF0052A3),
+          backgroundColor: const Color(0xFF263A79),
           elevation: 0,
           child: const Icon(
             Icons.add,
@@ -359,56 +356,8 @@ class DashboardPage extends StatelessWidget {
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
 
       /// ================= BOTTOM NAV =================
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 12,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: 0,
-          backgroundColor: Colors.white,
-          selectedItemColor: const Color(0xFF003B73),
-          unselectedItemColor: Colors.black38,
-          type: BottomNavigationBarType.fixed,
-          selectedFontSize: 12,
-          unselectedFontSize: 11,
-          elevation: 0,
-          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
-          onTap: (index) {
-            if (index == 1) {
-              // Index 1 adalah menu "Pesan"
-              Navigator.pushNamed(context, '/order');
-            }
-            // Tambahkan navigasi untuk index lainnya jika diperlukan
-          },
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.grid_view_rounded),
-              label: "Beranda",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.receipt_long_rounded),
-              label: "Pesan",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.my_location_rounded),
-              label: "Lacak",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.history_rounded),
-              label: "Riwayat",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline_rounded),
-              label: "Profile",
-            ),
-          ],
-        ),
+      bottomNavigationBar: const CustomBottomNavBar(
+        currentIndex: 0,
       ),
     );
   }

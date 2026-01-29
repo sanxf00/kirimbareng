@@ -24,7 +24,7 @@ class _AsuransiPageState extends State<AsuransiPage> {
         child: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF0052A3), Color(0xFF003B73)],
+              colors: [Color(0xFF263A79), Color(0xFF1A2A5E)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -63,7 +63,7 @@ class _AsuransiPageState extends State<AsuransiPage> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: const Color(0xFF0052A3).withOpacity(0.3),
+                          color: const Color(0xFF263A79).withOpacity(0.3),
                           width: 1,
                         ),
                       ),
@@ -72,12 +72,12 @@ class _AsuransiPageState extends State<AsuransiPage> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0052A3).withOpacity(0.1),
+                              color: const Color(0xFF263A79).withOpacity(0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: const Icon(
                               Icons.local_shipping,
-                              color: Color(0xFF0052A3),
+                              color: Color(0xFF263A79),
                               size: 24,
                             ),
                           ),
@@ -111,7 +111,7 @@ class _AsuransiPageState extends State<AsuransiPage> {
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF0052A3),
+                                color: Color(0xFF263A79),
                               ),
                             ),
                         ],
@@ -179,7 +179,7 @@ class _AsuransiPageState extends State<AsuransiPage> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? const Color(0xFF0052A3) : Colors.grey[300]!,
+            color: isSelected ? const Color(0xFF263A79) : Colors.grey[300]!,
             width: isSelected ? 2 : 1,
           ),
           boxShadow: [
@@ -317,6 +317,7 @@ class _AsuransiPageState extends State<AsuransiPage> {
       child: SafeArea(
         child: SizedBox(
           width: double.infinity,
+          height: 48,
           child: ElevatedButton(
             onPressed: selectedOption != null
                 ? () {
@@ -356,17 +357,16 @@ class _AsuransiPageState extends State<AsuransiPage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF424242),
               disabledBackgroundColor: Colors.grey[400],
-              padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(4),
               ),
               elevation: 0,
             ),
             child: const Text(
               'Selanjutnya',
               style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
                 color: Colors.white,
               ),
             ),
